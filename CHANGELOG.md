@@ -6,6 +6,8 @@ All notable changes to the `tryiton` gem are documented here. The format is base
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-03
+
 ### Added
 
 - `start_live_session(providers: [...])`: what the browser client can play, `"decart"` included. Live sessions now have the Vidu
@@ -87,7 +89,8 @@ All notable changes to the `tryiton` gem are documented here. The format is base
 - Initial release: clothes, hairstyle and tattoo try-on, `get_status`, `wait_for_result`, `get_credits` and
   `Tryiton::Error`.
 
-[Unreleased]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/tryiton-now/tryiton-ruby/compare/v1.1.0...v2.0.0
