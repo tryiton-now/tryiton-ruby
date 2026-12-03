@@ -29,6 +29,7 @@ class ContractTest < Minitest::Test
     "maxSeconds" => :max_seconds,
     "endUserId" => :end_user_id,
     "allowedOrigin" => :allowed_origin,
+    "providers" => :providers,
     "detailImages" => :detail_images,
     "description" => :description,
     "instructions" => :instructions,

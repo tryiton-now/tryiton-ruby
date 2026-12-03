@@ -145,11 +145,21 @@ module Tryiton
     #   end_user_id    - your id for the end user: one stream per end user, a
     #                    restart ends their previous one.
     #   allowed_origin - lock the media token to your site, e.g. "https://shop.example.com".
+    #   providers      - what the browser client can play, "decart" included.
+    #                    Left out: Decart with the Vidu backup during connect.
+    #                    ["decart", "vidu"] (tryiton-live 0.4+) may also start on
+    #                    Vidu while Decart is down. ["decart"]: no backup.
     # Returns the whole response body ("session", "clientSecret", "connection",
     # "secondsPerCredit", "maxSeconds", "secondsLeft", "garment"). Send it to the
     # browser as-is; it streams with connectLiveTryOn from `tryiton-live`.
-    def start_live_session(garment_id: nil, max_seconds: nil, end_user_id: nil, allowed_origin: nil)
-      body = { garment_id: garment_id, max_seconds: max_seconds, end_user_id: end_user_id, allowed_origin: allowed_origin }
+    def start_live_session(garment_id: nil, max_seconds: nil, end_user_id: nil, allowed_origin: nil, providers: nil)
+      body = {
+        garment_id: garment_id,
+        max_seconds: max_seconds,
+        end_user_id: end_user_id,
+        allowed_origin: allowed_origin,
+        providers: providers
+      }
       request(:post, "/live/sessions", body)
     end
 

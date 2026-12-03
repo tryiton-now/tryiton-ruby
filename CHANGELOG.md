@@ -6,6 +6,14 @@ All notable changes to the `tryiton` gem are documented here. The format is base
 
 ## [Unreleased]
 
+### Added
+
+- `start_live_session(providers: [...])`: what the browser client can play, `"decart"` included. Live sessions now have the Vidu
+  backup by default: when Decart fails to connect, `tryiton-live` 0.4+ switches the same session to Vidu. Send
+  `["decart", "vidu"]` to also start sessions on Vidu while Decart is down, or `["decart"]` for Decart only.
+- The start response's `"connection"` can carry `"vidu"` (the RTC channel, Vidu only) and `"backup"` (`"vidu"` when
+  the session can switch). `"token"` is `nil` on Vidu.
+
 ## [2.2.0] - 2026-11-27
 
 ### Added

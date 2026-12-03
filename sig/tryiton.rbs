@@ -65,10 +65,19 @@ module Tryiton
     "endedAt" => String?
   }
 
+  # "token" is nil on Vidu; "vidu" is only there on Vidu; "backup" is "vidu" when a
+  # Decart session can switch to the Vidu backup.
   type live_connection = {
     "provider" => String,
     "model" => String,
-    "token" => String
+    "token" => String?,
+    "vidu" => live_vidu_connection?,
+    "backup" => String?
+  }
+
+  type live_vidu_connection = {
+    "rtc" => { "token" => String, "userId" => String },
+    "renderUid" => String
   }
 
   # POST /live/sessions: the whole response body, meant for the browser as-is.
@@ -190,7 +199,8 @@ module Tryiton
       ?garment_id: String?,
       ?max_seconds: Integer?,
       ?end_user_id: String?,
-      ?allowed_origin: String?
+      ?allowed_origin: String?,
+      ?providers: Array[String]?
     ) -> live_session_start
 
     def get_live_session: (String session_id) -> live_session
