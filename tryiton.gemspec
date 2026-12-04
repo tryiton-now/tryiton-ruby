@@ -6,8 +6,9 @@ Gem::Specification.new do |spec|
   spec.name          = "tryiton"
   spec.version       = Tryiton::VERSION
   spec.authors       = ["TryItOn"]
-  spec.summary       = "Official Ruby SDK for the TryItOn virtual try-on API."
-  spec.description    = "Add photoreal clothing, accessory, hairstyle, and tattoo virtual try-on to your app."
+  spec.summary       = "Official Ruby SDK for the TryItOn AI virtual try-on API: clothing, accessories, hairstyles, tattoos and live webcam try-on."
+  spec.description    = "Add photoreal AI virtual try-on to your Ruby or Rails app: clothing, accessories, eyewear, jewelry, " \
+                       "hairstyles and tattoos from one photo, plus live webcam try-on sessions for a virtual fitting room."
   spec.homepage      = "https://docs.tryiton.now"
   spec.license       = "MIT"
   spec.required_ruby_version = ">= 2.6"
