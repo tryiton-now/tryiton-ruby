@@ -169,6 +169,24 @@ module Tryiton
       request(:get, "/live/sessions/#{escape_segment(session_id)}")["session"]
     end
 
+    # Your API live sessions, newest first, one page at a time. All filters are optional:
+    #   limit      - sessions per page, 1-100 (the API defaults to 20).
+    #   cursor     - the "nextCursor" of the previous page.
+    #   status     - "active" or "ended".
+    #   end_reason - e.g. "user", "error", "out_of_credits", "time_limit".
+    #   api_key_id - only sessions started with that API key.
+    #   refunded   - true: only refunded sessions (false doesn't filter).
+    # Returns { "sessions" => [...], "nextCursor" => ... }. Pass "nextCursor" as
+    # +cursor+ for the next (older) page; it is nil on the last one.
+    def list_live_sessions(limit: nil, cursor: nil, status: nil, end_reason: nil, api_key_id: nil, refunded: nil)
+      query = {
+        "limit" => limit, "cursor" => cursor, "status" => status, "end_reason" => end_reason, "api_key_id" => api_key_id,
+        # refunded=false doesn't filter, so only true is sent.
+        "refunded" => refunded == true ? "true" : nil,
+      }
+      request(:get, "/live/sessions#{query_string(query)}").reject { |k, _| k == "ok" }
+    end
+
     # End a live session from your server (e.g. the user left). Idempotent.
     # Returns the ended session.
     def stop_live_session(session_id)
@@ -201,6 +219,13 @@ module Tryiton
     # server as a literal plus).
     def escape_segment(value)
       URI.encode_www_form_component(value.to_s).gsub("+", "%20")
+    end
+
+    # "?a=1&b=2" from the params that are set, keys sorted (the order every
+    # TryItOn SDK sends), or "" when none is.
+    def query_string(params)
+      pairs = params.reject { |_, v| v.nil? }.sort.map { |k, v| [k, v.to_s] }
+      pairs.empty? ? "" : "?#{URI.encode_www_form(pairs)}"
     end
 
     def request(method, path, body = nil)

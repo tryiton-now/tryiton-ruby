@@ -35,6 +35,12 @@ class ContractTest < Minitest::Test
     "instructions" => :instructions,
     "enhancePrompt" => :enhance_prompt,
     "garmentIds" => :garment_ids,
+    "limit" => :limit,
+    "cursor" => :cursor,
+    "status" => :status,
+    "endReason" => :end_reason,
+    "apiKeyId" => :api_key_id,
+    "refunded" => :refunded,
   }.freeze
 
   # Canonical method => [Ruby method, positional params (in order), extra keywords].
@@ -51,6 +57,7 @@ class ContractTest < Minitest::Test
     "prepareLiveOutfit" => [:prepare_live_outfit, [], {}],
     "startLiveSession" => [:start_live_session, [], {}],
     "getLiveSession" => [:get_live_session, ["sessionId"], {}],
+    "listLiveSessions" => [:list_live_sessions, [], {}],
     "stopLiveSession" => [:stop_live_session, ["sessionId"], {}],
   }.freeze
 
