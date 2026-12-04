@@ -76,8 +76,8 @@ module Tryiton
     "nextCursor" => String?
   }
 
-  # "token" is nil on Vidu; "vidu" is only there on Vidu; "backup" is "vidu" when a
-  # Decart session can switch to the Vidu backup.
+  # "token" is nil on the backup stream; "vidu" is only there on the backup stream;
+  # "backup" is "vidu" when the session can switch to the backup stream.
   type live_connection = {
     "provider" => String,
     "model" => String,
@@ -105,6 +105,40 @@ module Tryiton
 
   # Tattoo placement box, normalized 0-1 from the body image's top-left.
   type region = { x: Numeric, y: Numeric, w: Numeric, h: Numeric } | Hash[String, Numeric]
+
+  # A webhook event. "data" is the job's status for tryon.completed and
+  # tryon.failed ("jobId", "status", "output", "error"), { "message" } for webhook.test.
+  type webhook_event = {
+    "id" => String,
+    "type" => String,
+    "created_at" => String,
+    "data" => Hash[String, untyped]
+  }
+
+  # error_name of the Error that verify_webhook raises.
+  WEBHOOK_VERIFICATION_FAILED: String
+
+  # Checks a webhook request's signature and returns its event. Raises Error otherwise.
+  def self.verify_webhook: (
+    String payload,
+    Hash[untyped, untyped] headers,
+    String secret,
+    ?tolerance_seconds: Integer,
+    ?now: Time
+  ) -> webhook_event
+
+  module Webhooks
+    SECRET_PREFIX: String
+    DEFAULT_TOLERANCE_SECONDS: Integer
+
+    def self.verify: (
+      String payload,
+      Hash[untyped, untyped] headers,
+      String secret,
+      ?tolerance_seconds: Integer,
+      ?now: Time
+    ) -> webhook_event
+  end
 
   class Error < StandardError
     # HTTP status code, or nil for a job failure, timeout or network error.
