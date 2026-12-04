@@ -6,6 +6,15 @@ All notable changes to the `tryiton` gem are documented here. The format is base
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-04
+
+### Added
+
+- `Tryiton.verify_webhook(payload, headers, secret, tolerance_seconds: 300, now: Time.now)`: checks that a webhook request came from TryItOn and returns the event
+  (`tryon.completed`, `tryon.failed`, `webhook.test`). Verifies the Standard Webhooks signature with your
+  `whsec_` secret, accepts either secret during a rotation and rejects timestamps more than 5 minutes off.
+  Raises `Tryiton::Error` with `error_name` `"WebhookVerificationFailed"` otherwise. `Tryiton::WEBHOOK_VERIFICATION_FAILED` constant and RBS signatures.
+
 ## [2.4.0] - 2026-12-04
 
 ### Added
@@ -21,11 +30,12 @@ All notable changes to the `tryiton` gem are documented here. The format is base
 
 ### Added
 
-- `start_live_session(providers: [...])`: what the browser client can play, `"decart"` included. Live sessions now have the Vidu
-  backup by default: when Decart fails to connect, `tryiton-live` 0.4+ switches the same session to Vidu. Send
-  `["decart", "vidu"]` to also start sessions on Vidu while Decart is down, or `["decart"]` for Decart only.
-- The start response's `"connection"` can carry `"vidu"` (the RTC channel, Vidu only) and `"backup"` (`"vidu"` when
-  the session can switch). `"token"` is `nil` on Vidu.
+- `start_live_session(providers: [...])`: what the browser client can play, `"decart"` (the primary stream) included. Live sessions now
+  have a backup stream by default: when the primary stream fails to connect, `tryiton-live` 0.4+ switches the same
+  session to the backup (`"vidu"`). Send `["decart", "vidu"]` to also start sessions on the backup while the primary
+  stream is down, or `["decart"]` for the primary stream only.
+- The start response's `"connection"` can carry `"vidu"` (the RTC channel, backup stream only) and `"backup"` (`"vidu"` when
+  the session can switch). `"token"` is `nil` on the backup stream.
 
 ## [2.2.0] - 2026-11-27
 

@@ -153,6 +153,32 @@ end
 Filters (all optional keywords): `limit:` (1-100, default 20), `cursor:`, `status:` (`"active"` | `"ended"`),
 `end_reason:`, `api_key_id:` and `refunded: true` (only refunded sessions).
 
+## Webhooks
+
+Set up an endpoint in the dashboard and we POST a signed `tryon.completed` or `tryon.failed` event when a job
+finishes, so you don't have to poll. `Tryiton.verify_webhook` checks the signature and returns the event. Pass the
+**raw** body: parsed and re-serialized JSON doesn't verify.
+
+```ruby
+require "sinatra"
+require "tryiton"
+
+post "/webhooks/tryiton" do
+  begin
+    event = Tryiton.verify_webhook(request.body.read, request.env, ENV.fetch("TRYITON_WEBHOOK_SECRET"))
+  rescue Tryiton::Error
+    halt 400
+  end
+
+  puts event["data"]["jobId"], event["data"]["output"] if event["type"] == "tryon.completed"
+  status 200
+end
+```
+
+It raises `Tryiton::Error` with `error_name` `"WebhookVerificationFailed"` when a header is missing, the timestamp is
+more than 5 minutes off (`tolerance_seconds:` changes that), no signature matches or the body isn't JSON. `headers`
+can be a Hash in any key case or a Rack env. See the [webhooks guide](https://docs.tryiton.now/docs/guides/webhooks).
+
 ## Error handling
 
 All failures raise `Tryiton::Error`, which carries the HTTP status code and the API error name.
