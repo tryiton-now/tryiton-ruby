@@ -6,6 +6,17 @@ All notable changes to the `tryiton` gem are documented here. The format is base
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-04
+
+### Added
+
+- `list_live_sessions(limit: nil, cursor: nil, status: nil, end_reason: nil, api_key_id: nil, refunded: nil)`: your
+  API live sessions, newest first (`GET /live/sessions`). Returns `{ "sessions" => [...], "nextCursor" => ... }`;
+  pass `"nextCursor"` as `cursor:` for the next page. New `live_session_page` RBS type.
+- Live sessions gain `"apiKeyId"` (the key that started the session), `"refunded"` (the held credit was given back
+  for a failed connect, or support refunded the session) and `"creditsRefunded"` (credits support refunded by hand).
+  `"creditsCharged"` still shows what was charged.
+
 ## [2.3.0] - 2026-12-03
 
 ### Added
@@ -89,7 +100,8 @@ All notable changes to the `tryiton` gem are documented here. The format is base
 - Initial release: clothes, hairstyle and tattoo try-on, `get_status`, `wait_for_result`, `get_credits` and
   `Tryiton::Error`.
 
-[Unreleased]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.0.0...v2.1.0
