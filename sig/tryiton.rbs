@@ -53,7 +53,9 @@ module Tryiton
     "referenceImage" => String
   }
 
-  # GET /live/sessions/{id}, POST /live/sessions/{id}/stop
+  # GET /live/sessions/{id}, POST /live/sessions/{id}/stop. "refunded" is true when the
+  # held credit was given back for a failed connect or support refunded the session;
+  # "creditsRefunded" is what support refunded by hand.
   type live_session = {
     "id" => String,
     "status" => String,
@@ -61,8 +63,17 @@ module Tryiton
     "seconds" => Numeric,
     "creditsCharged" => Integer,
     "endUserId" => String?,
+    "apiKeyId" => String?,
+    "refunded" => bool,
+    "creditsRefunded" => Integer,
     "createdAt" => String,
     "endedAt" => String?
+  }
+
+  # GET /live/sessions (without "ok"), newest first. "nextCursor" is nil on the last page.
+  type live_session_page = {
+    "sessions" => Array[live_session],
+    "nextCursor" => String?
   }
 
   # "token" is nil on Vidu; "vidu" is only there on Vidu; "backup" is "vidu" when a
@@ -204,6 +215,15 @@ module Tryiton
     ) -> live_session_start
 
     def get_live_session: (String session_id) -> live_session
+
+    def list_live_sessions: (
+      ?limit: Integer?,
+      ?cursor: String?,
+      ?status: String?,
+      ?end_reason: String?,
+      ?api_key_id: String?,
+      ?refunded: bool?
+    ) -> live_session_page
 
     def stop_live_session: (String session_id) -> live_session
 

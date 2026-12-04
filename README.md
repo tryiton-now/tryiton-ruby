@@ -91,7 +91,7 @@ start = client.start_live_session(
   allowed_origin: "https://shop.example.com"   # locks the media token to your site
 )
 
-client.get_live_session(start["session"]["id"])   # { "status" => ..., "seconds" => ..., "creditsCharged" => ... }
+client.get_live_session(start["session"]["id"])   # { "status" => ..., "seconds" => ..., "creditsCharged" => ..., "refunded" => ... }
 client.stop_live_session(start["session"]["id"])  # end it from your server
 client.get_live_config                            # { "enabled" => ..., "secondsPerCredit" => ..., "maxSeconds" => ... }
 ```
@@ -133,6 +133,25 @@ next_outfit = client.prepare_live_outfit(garment_ids: [jacket["id"], trousers["i
 ```
 
 `prepare_live_outfit` also takes `instructions:` and `enhance_prompt:`, as above.
+
+### Session history
+
+List your sessions, newest first, for usage reports or billing checks. Every session carries `"creditsCharged"`,
+`"refunded"` (the held credit was given back for a failed connect, or support refunded it), `"creditsRefunded"`
+(credits support refunded by hand) and `"apiKeyId"` (the key that started it).
+
+```ruby
+cursor = nil
+loop do
+  page = client.list_live_sessions(limit: 100, status: "ended", cursor: cursor)
+  page["sessions"].each { |s| puts [s["id"], s["creditsCharged"], s["refunded"]].join(" ") }
+  cursor = page["nextCursor"]
+  break if cursor.nil?
+end
+```
+
+Filters (all optional keywords): `limit:` (1-100, default 20), `cursor:`, `status:` (`"active"` | `"ended"`),
+`end_reason:`, `api_key_id:` and `refunded: true` (only refunded sessions).
 
 ## Error handling
 
