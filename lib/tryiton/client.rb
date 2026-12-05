@@ -142,20 +142,32 @@ module Tryiton
     end
 
     # Start a live session for one end user. Holds the first credit.
-    #   garment_id     - a prepared garment (or outfit) to start with.
+    #   garment_id     - a prepared garment (or outfit) to start with. The
+    #                    primary stream needs one. Without it, send providers
+    #                    with "ikawn" so the backup stream can start the session.
     #   max_seconds    - cap this session, 10..maxSeconds.
     #   end_user_id    - your id for the end user: one stream per end user, a
     #                    restart ends their previous one.
-    #   allowed_origin - lock the media token to your site, e.g. "https://shop.example.com".
-    #   providers      - what the browser client can play. Send
-    #                    ["vidu", "ikawn"] with tryiton-live 0.5+: the session
-    #                    starts on the primary stream, or on the backup while
-    #                    the primary is down, and can fail over to the other.
-    #                    Left out: the primary stream. Codes the server doesn't
-    #                    serve any more are ignored.
+    #   allowed_origin - still accepted and checked, but it has no effect now:
+    #                    stream credentials are scoped to the session. It locks
+    #                    nothing.
+    #   providers      - what the browser client can play. Send tryiton-live's
+    #                    LIVE_PROVIDERS, ["vidu", "ikawn"], with tryiton-live
+    #                    0.5+: the session starts on the primary stream, or on
+    #                    the backup while the primary is down, and can fail
+    #                    over to the other. Left out: the session starts on the
+    #                    primary stream only, but a 0.5+ browser can still move
+    #                    it to the backup if the primary fails to connect.
+    #                    Without garment_id, include "ikawn", or the start fails
+    #                    with 503 LiveTryonUnavailable. Codes the server no
+    #                    longer serves are ignored, so a list with only a
+    #                    retired code acts like leaving providers out.
     # Returns the whole response body ("session", "clientSecret", "connection",
     # "secondsPerCredit", "maxSeconds", "secondsLeft", "garment"). Send it to the
     # browser as-is; it streams with connectLiveTryOn from `tryiton-live`.
+    # In "connection", "token" is always nil. "backup" is "ikawn" for a session
+    # on the primary stream and nil for one that started on the backup stream
+    # (that session can still fail over to the primary stream).
     def start_live_session(garment_id: nil, max_seconds: nil, end_user_id: nil, allowed_origin: nil, providers: nil)
       body = {
         garment_id: garment_id,
