@@ -104,7 +104,7 @@ garment = client.prepare_live_garment(garment_image: product_image_url, category
 start = client.start_live_session(
   garment_id: garment["id"],
   end_user_id: shopper.id.to_s,                # one stream per end user
-  allowed_origin: "https://shop.example.com"   # locks the media token to your site
+  providers: ["vidu", "ikawn"]                 # tryiton-live's LIVE_PROVIDERS (0.5+)
 )
 
 client.get_live_session(start["session"]["id"])   # { "status" => ..., "seconds" => ..., "creditsCharged" => ..., "refunded" => ... }
@@ -114,6 +114,10 @@ client.get_live_config                            # { "enabled" => ..., "seconds
 
 Billing is per `secondsPerCredit` seconds of streamed video, from the first try-on frame. Garment switches during a
 session are free.
+
+The primary stream needs a `garment_id` at start. Without one, include `"ikawn"` in `providers` so the backup stream
+can start the session. `allowed_origin:` is still accepted but has no effect now: stream credentials are scoped to the
+session.
 
 `prepare_live_garment` also takes optional overrides:
 

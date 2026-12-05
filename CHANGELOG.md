@@ -15,10 +15,18 @@ Live try-on's new backup stream.
 
 ### Changed
 
-- Live try-on: the primary stream is now `"vidu"` and the backup stream is `"ikawn"`. With tryiton-live 0.5+, send
-  `start_live_session(providers: [...])` as `["vidu", "ikawn"]`: a session can start on the backup while the primary stream is
-  down, and fails over to the other stream if one fails to connect. The server ignores codes it no longer serves, so an
-  older `providers` list still starts on the primary stream.
+- Live try-on has a new primary stream and a new backup stream. With tryiton-live 0.5+, send
+  `start_live_session(providers: ["vidu", "ikawn"])` (its `LIVE_PROVIDERS`): a session can start on the backup while the
+  primary stream is down, and fails over to the other stream if one fails to connect. The server ignores codes it no
+  longer serves, so an older `providers` list still starts on the primary stream.
+- The primary stream needs a garment at start. Without `garment_id`, only the backup stream can start the session, so
+  `providers` must include `"ikawn"`. Otherwise the start returns `503 LiveTryonUnavailable`.
+- A `providers` list that holds only a retired code now acts like leaving `providers` out. It no longer turns the
+  backup stream off.
+- `connection["token"]` is always `nil` now. Browsers need tryiton-live 0.4 or later to play the primary stream, and 0.5
+  or later for the backup stream and failover in both directions.
+- `allowed_origin` is still accepted and checked, but it has no effect now: stream credentials are scoped to the
+  session. It no longer locks anything.
 
 ## [2.5.2] - 2026-12-04
 
@@ -136,7 +144,8 @@ Live try-on's new backup stream.
 - Initial release: clothes, hairstyle and tattoo try-on, `get_status`, `wait_for_result`, `get_credits` and
   `Tryiton::Error`.
 
-[Unreleased]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.5.2...HEAD
+[Unreleased]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.6.0...HEAD
+[2.6.0]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.5.2...v2.6.0
 [2.5.2]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.5.1...v2.5.2
 [2.5.1]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.5.0...v2.5.1
 [2.5.0]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.4.0...v2.5.0

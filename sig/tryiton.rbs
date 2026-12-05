@@ -78,7 +78,8 @@ module Tryiton
 
   # "provider" is "vidu" (the primary stream) or "ikawn" (the backup stream); "token" is always nil now;
   # "vidu" is only there on the primary stream, "ikawn" only on the backup stream;
-  # "backup" is "ikawn" when the session can switch to the backup stream.
+  # "backup" is "ikawn" for a session on the primary stream, nil for one that started on the backup stream
+  # (it can still fail over to the primary stream).
   type live_connection = {
     "provider" => String,
     "model" => String,
