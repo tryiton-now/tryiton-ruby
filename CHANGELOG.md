@@ -4,11 +4,21 @@ All notable changes to the `tryiton` gem are documented here. The format is base
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.6.0] - 2026-12-05
+
+Live try-on's new backup stream.
 
 ### Added
 
 - Eight new haircut values: ButterflyCut, FrenchBob, LowTaperFade, MiddlePart, ModernMullet, SlickBack, TexturedCrop and WolfCut (42 in all).
+- The start response's `connection` can hold `ikawn`: the backup stream's session, for the browser (pass it on as is).
+
+### Changed
+
+- Live try-on: the primary stream is now `"vidu"` and the backup stream is `"ikawn"`. With tryiton-live 0.5+, send
+  `start_live_session(providers: [...])` as `["vidu", "ikawn"]`: a session can start on the backup while the primary stream is
+  down, and fails over to the other stream if one fails to connect. The server ignores codes it no longer serves, so an
+  older `providers` list still starts on the primary stream.
 
 ## [2.5.2] - 2026-12-04
 
@@ -46,10 +56,10 @@ All notable changes to the `tryiton` gem are documented here. The format is base
 
 ### Added
 
-- `start_live_session(providers: [...])`: what the browser client can play, `"decart"` (the primary stream) included. Live sessions now
+- `start_live_session(providers: [...])`: what the browser client can play, the primary stream included. Live sessions now
   have a backup stream by default: when the primary stream fails to connect, `tryiton-live` 0.4+ switches the same
-  session to the backup (`"vidu"`). Send `["decart", "vidu"]` to also start sessions on the backup while the primary
-  stream is down, or `["decart"]` for the primary stream only.
+  session to the backup (`"vidu"`). Send both streams to also start sessions on the backup while the primary
+  stream is down, or the primary stream alone for no backup.
 - The start response's `"connection"` can carry `"vidu"` (the RTC channel, backup stream only) and `"backup"` (`"vidu"` when
   the session can switch). `"token"` is `nil` on the backup stream.
 
