@@ -6,6 +6,10 @@ All notable changes to the `tryiton` gem are documented here. The format is base
 
 ## [Unreleased]
 
+### Added
+
+- Eight new haircut values: ButterflyCut, FrenchBob, LowTaperFade, MiddlePart, ModernMullet, SlickBack, TexturedCrop and WolfCut (42 in all).
+
 ## [2.5.2] - 2026-12-04
 
 ### Changed
