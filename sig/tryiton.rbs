@@ -76,13 +76,15 @@ module Tryiton
     "nextCursor" => String?
   }
 
-  # "token" is nil on the backup stream; "vidu" is only there on the backup stream;
-  # "backup" is "vidu" when the session can switch to the backup stream.
+  # "provider" is "vidu" (the primary stream) or "ikawn" (the backup stream); "token" is always nil now;
+  # "vidu" is only there on the primary stream, "ikawn" only on the backup stream;
+  # "backup" is "ikawn" when the session can switch to the backup stream.
   type live_connection = {
     "provider" => String,
     "model" => String,
     "token" => String?,
     "vidu" => live_vidu_connection?,
+    "ikawn" => { "session" => Hash[String, untyped] }?,
     "backup" => String?
   }
 

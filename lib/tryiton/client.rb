@@ -147,12 +147,12 @@ module Tryiton
     #   end_user_id    - your id for the end user: one stream per end user, a
     #                    restart ends their previous one.
     #   allowed_origin - lock the media token to your site, e.g. "https://shop.example.com".
-    #   providers      - what the browser client can play, "decart" (the
-    #                    primary stream) included. Left out: the primary stream
-    #                    with the backup ("vidu") during connect.
-    #                    ["decart", "vidu"] (tryiton-live 0.4+) may also start on
-    #                    the backup while the primary stream is down.
-    #                    ["decart"]: no backup.
+    #   providers      - what the browser client can play. Send
+    #                    ["vidu", "ikawn"] with tryiton-live 0.5+: the session
+    #                    starts on the primary stream, or on the backup while
+    #                    the primary is down, and can fail over to the other.
+    #                    Left out: the primary stream. Codes the server doesn't
+    #                    serve any more are ignored.
     # Returns the whole response body ("session", "clientSecret", "connection",
     # "secondsPerCredit", "maxSeconds", "secondsLeft", "garment"). Send it to the
     # browser as-is; it streams with connectLiveTryOn from `tryiton-live`.
