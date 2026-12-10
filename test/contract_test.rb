@@ -147,6 +147,9 @@ class ContractTest < Minitest::Test
   def assert_error(expected, error)
     expected["status"].nil? ? assert_nil(error.status) : assert_equal(expected["status"], error.status)
     expected["errorName"].nil? ? assert_nil(error.error_name) : assert_equal(expected["errorName"], error.error_name)
+    if expected.key?("errorCode")
+      expected["errorCode"].nil? ? assert_nil(error.code) : assert_equal(expected["errorCode"], error.code)
+    end
     if expected.key?("messageAnyOf")
       assert_includes expected["messageAnyOf"], error.message
     else

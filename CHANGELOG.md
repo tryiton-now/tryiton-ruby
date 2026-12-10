@@ -4,6 +4,13 @@ All notable changes to the `tryiton` gem are documented here. The format is base
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `Tryiton::Error#code`: the API's optional, stable error code (for example `"OUT_OF_CREDITS"`), or `nil` when the
+  response has none. Branch on it instead of the message, which the API may translate.
+
 ## [2.6.0] - 2026-12-05
 
 Live try-on's new backup stream.
