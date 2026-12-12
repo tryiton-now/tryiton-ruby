@@ -65,6 +65,30 @@ class ClientTest < Minitest::Test
     assert_equal "Custom", error.error_name
   end
 
+  def error_reply(**extra)
+    { status: 429, body: JSON.generate("ok" => false, "error" => { "name" => "OutOfCredits", "message" => "No credits." }.merge(extra)) }
+  end
+
+  def test_error_code_is_the_envelopes_code
+    error = assert_raises(Tryiton::Error) { client(FakeTransport.new([error_reply("code" => "OUT_OF_CREDITS")])).get_credits }
+    assert_equal "OUT_OF_CREDITS", error.code
+    assert_equal ["OutOfCredits", 429], [error.error_name, error.status]
+  end
+
+  def test_error_code_is_nil_without_a_string_code
+    [{}, { "code" => nil }, { "code" => 42 }].each do |extra|
+      error = assert_raises(Tryiton::Error) { client(FakeTransport.new([error_reply(**extra)])).get_credits }
+      assert_nil error.code
+      assert_equal "OutOfCredits", error.error_name
+    end
+  end
+
+  def test_error_code_defaults_to_nil_for_errors_the_sdk_raises
+    assert_nil Tryiton::Error.new("boom").code
+    assert_nil Tryiton::Error.new("boom", status: 500, error_name: "X").code
+    assert_equal "TRYON_FAILED", Tryiton::Error.new("boom", code: "TRYON_FAILED").code
+  end
+
   def test_wait_for_result_times_out
     transport = FakeTransport.new([ok("ok" => true, "status" => "processing", "output" => [])], repeat_last: true)
     error = assert_raises(Tryiton::Error) { client(transport).wait_for_result("j", poll_interval: 0, timeout: 0) }

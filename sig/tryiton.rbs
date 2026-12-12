@@ -150,7 +150,10 @@ module Tryiton
     # API error name, e.g. "OutOfCredits", "ProcessingError", "Timeout", "NetworkError".
     attr_reader error_name: String?
 
-    def initialize: (String message, ?status: Integer?, ?error_name: String?) -> void
+    # The API's stable error code, e.g. "OUT_OF_CREDITS", or nil when the response has none.
+    attr_reader code: String?
+
+    def initialize: (String message, ?status: Integer?, ?error_name: String?, ?code: String?) -> void
   end
 
   # What a transport receives.

@@ -10,13 +10,17 @@ module Tryiton
   #
   #   status      - HTTP status code, or nil for a runtime job failure.
   #   error_name  - the API error name, e.g. "OutOfCredits" / "ProcessingError".
+  #   code        - the API's stable error code, e.g. "OUT_OF_CREDITS", or nil when the response has none.
+  #                 Optional on the wire and the same in every language: branch on it, not on the message,
+  #                 which may be translated.
   class Error < StandardError
-    attr_reader :status, :error_name
+    attr_reader :status, :error_name, :code
 
-    def initialize(message, status: nil, error_name: nil)
+    def initialize(message, status: nil, error_name: nil, code: nil)
       super(message)
       @status = status
       @error_name = error_name
+      @code = code
     end
   end
 
@@ -294,7 +298,8 @@ module Tryiton
       err = data["error"].is_a?(Hash) ? data["error"] : {}
       top_name = data["error"].is_a?(String) ? data["error"] : nil
       message = err["message"] || (data["message"].is_a?(String) ? data["message"] : nil) || "HTTP #{code}"
-      Error.new(message, status: code, error_name: err["name"] || top_name)
+      error_code = err["code"].is_a?(String) ? err["code"] : nil
+      Error.new(message, status: code, error_name: err["name"] || top_name, code: error_code)
     end
   end
 end

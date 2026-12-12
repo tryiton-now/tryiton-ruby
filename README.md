@@ -201,15 +201,19 @@ can be a Hash in any key case or a Rack env. See the [webhooks guide](https://do
 
 ## Error handling
 
-All failures raise `Tryiton::Error`, which carries the HTTP status code and the API error name.
+All failures raise `Tryiton::Error`, which carries the HTTP status code, the API error name and, when the API sends one, a stable error `code`.
 
 ```ruby
 begin
   client.try_on_fashion(...)
 rescue Tryiton::Error => e
   puts "#{e.status} #{e.error_name} #{e.message}" # e.g. 429 OutOfCredits
+  # e.code is optional (nil when absent) and the same in every language
+  puts "buy more credits" if e.code == "OUT_OF_CREDITS"
 end
 ```
+
+Branch on `error_name` or `code`, not on the message: the message is for people and may be translated.
 
 ## Notes
 
