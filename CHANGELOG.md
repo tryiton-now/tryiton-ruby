@@ -6,6 +6,8 @@ All notable changes to the `tryiton` gem are documented here. The format is base
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-12
+
 ### Added
 
 - `Tryiton::Error#code`: the API's optional, stable error code (for example `"OUT_OF_CREDITS"`), or `nil` when the
@@ -151,7 +153,8 @@ Live try-on's new backup stream.
 - Initial release: clothes, hairstyle and tattoo try-on, `get_status`, `wait_for_result`, `get_credits` and
   `Tryiton::Error`.
 
-[Unreleased]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.6.0...HEAD
+[Unreleased]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.7.0...HEAD
+[2.7.0]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.5.2...v2.6.0
 [2.5.2]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.5.1...v2.5.2
 [2.5.1]: https://github.com/tryiton-now/tryiton-ruby/compare/v2.5.0...v2.5.1
