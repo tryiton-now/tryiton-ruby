@@ -30,7 +30,36 @@ module Tryiton
     "secondsPerCredit" => Numeric,
     "maxSeconds" => Numeric,
     "minCredits" => Integer,
-    "maxConcurrentSessions" => Integer
+    "maxConcurrentSessions" => Integer,
+    ?"realtimeEditing" => live_edit_config
+  }
+
+  # "realtimeEditing" in GET /live/config: realtime editing's switch, price and limits.
+  type live_edit_config = {
+    "enabled" => bool,
+    "secondsPerCredit" => Numeric,
+    "maxSeconds" => Numeric,
+    "minCredits" => Integer,
+    "maxConcurrentSessions" => Integer,
+    "maxPromptLength" => Integer,
+    "maxImages" => Integer,
+    "minSecondsBetweenPrompts" => Numeric
+  }
+
+  # POST /live/references: a reference image for realtime editing prompts.
+  type live_reference = {
+    "id" => String,
+    "width" => Integer?,
+    "height" => Integer?,
+    "createdAt" => String
+  }
+
+  # "edit" in a realtime editing session's start response: the first prompt as the device applies it.
+  # "appliedBy" is "server" (primary stream, the stream already changed) or "device".
+  type live_edit_input = {
+    "prompt" => String,
+    "referenceImage" => String?,
+    "appliedBy" => String
   }
 
   # POST /live/garments and /live/outfits ("category" is "outfit" for an outfit,
@@ -55,7 +84,8 @@ module Tryiton
 
   # GET /live/sessions/{id}, POST /live/sessions/{id}/stop. "refunded" is true when the
   # held credit was given back for a failed connect or support refunded the session;
-  # "creditsRefunded" is what support refunded by hand.
+  # "creditsRefunded" is what support refunded by hand. "kind" is "garment" or "edit" (absent on
+  # sessions from before realtime editing); "promptCount" counts an edit session's prompts after its start.
   type live_session = {
     "id" => String,
     "status" => String,
@@ -66,6 +96,8 @@ module Tryiton
     "apiKeyId" => String?,
     "refunded" => bool,
     "creditsRefunded" => Integer,
+    ?"kind" => String,
+    ?"promptCount" => Integer,
     "createdAt" => String,
     "endedAt" => String?
   }
@@ -103,7 +135,8 @@ module Tryiton
     "secondsPerCredit" => Numeric,
     "maxSeconds" => Numeric,
     "secondsLeft" => Numeric,
-    "garment" => live_garment?
+    "garment" => live_garment?,
+    ?"edit" => live_edit_input
   }
 
   # Tattoo placement box, normalized 0-1 from the body image's top-left.
@@ -246,8 +279,12 @@ module Tryiton
 
     def prepare_live_outfit: (garment_ids: Array[String], ?instructions: String?, ?enhance_prompt: bool?) -> live_garment
 
+    def upload_live_reference: (image: String) -> live_reference
+
     def start_live_session: (
       ?garment_id: String?,
+      ?prompt: String?,
+      ?images: Array[String]?,
       ?max_seconds: Integer?,
       ?end_user_id: String?,
       ?allowed_origin: String?,

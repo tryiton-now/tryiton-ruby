@@ -6,6 +6,18 @@ All notable changes to the `tryiton` gem are documented here. The format is base
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-16
+
+Realtime editing (Aurele): a live camera stream steered by a text prompt.
+
+### Added
+
+- `start_live_session(prompt:, images:)`: start a realtime editing session instead of a try-on session. The start
+  response carries `"edit"`, the first prompt as the device applies it.
+- `upload_live_reference(image:)`: upload a reference image for prompts (`<Image1>`, `<Image2>`).
+- `"realtimeEditing"` in `get_live_config`: the switch, price and limits of edit sessions.
+- `"kind"` (`"garment"` | `"edit"`) and `"promptCount"` on live sessions.
+
 ## [2.7.0] - 2026-12-12
 
 ### Added

@@ -41,6 +41,9 @@ class ContractTest < Minitest::Test
     "endReason" => :end_reason,
     "apiKeyId" => :api_key_id,
     "refunded" => :refunded,
+    "prompt" => :prompt,
+    "images" => :images,
+    "image" => :image,
   }.freeze
 
   # Canonical method => [Ruby method, positional params (in order), extra keywords].
@@ -56,6 +59,7 @@ class ContractTest < Minitest::Test
     "prepareLiveGarment" => [:prepare_live_garment, [], {}],
     "prepareLiveOutfit" => [:prepare_live_outfit, [], {}],
     "startLiveSession" => [:start_live_session, [], {}],
+    "uploadLiveReference" => [:upload_live_reference, [], {}],
     "getLiveSession" => [:get_live_session, ["sessionId"], {}],
     "listLiveSessions" => [:list_live_sessions, [], {}],
     "stopLiveSession" => [:stop_live_session, ["sessionId"], {}],

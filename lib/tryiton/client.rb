@@ -108,7 +108,11 @@ module Tryiton
 
     # Live try-on availability and pricing for your account.
     # Returns { "enabled", "secondsPerCredit", "maxSeconds", "minCredits",
-    # "maxConcurrentSessions" }.
+    # "maxConcurrentSessions", "realtimeEditing" }. "realtimeEditing" is the
+    # switch, price and limits of realtime editing (start_live_session with a
+    # +prompt+): { "enabled", "secondsPerCredit", "maxSeconds", "minCredits",
+    # "maxConcurrentSessions", "maxPromptLength", "maxImages",
+    # "minSecondsBetweenPrompts" }.
     def get_live_config
       request(:get, "/live/config").reject { |k, _| k == "ok" }
     end
@@ -145,10 +149,28 @@ module Tryiton
       request(:post, "/live/outfits", body)["outfit"]
     end
 
+    # Upload a reference image for realtime editing prompts. Free. The same
+    # image again returns the same reference; one unused for 30 days is deleted.
+    #   image - URL or base64 data URL of the image: a cap, a pair of
+    #           sunglasses, a background. Images that show nudity are refused.
+    # Returns { "id", "width", "height", "createdAt" } ("width" and "height"
+    # may be nil). Name it in a prompt as <Image1> or <Image2> and pass its
+    # "id" in start_live_session's +images+.
+    def upload_live_reference(image:)
+      request(:post, "/live/references", { image: image })["reference"]
+    end
+
     # Start a live session for one end user. Holds the first credit.
     #   garment_id     - a prepared garment (or outfit) to start with. The
     #                    primary stream needs one. Without it, send providers
     #                    with "ikawn" so the backup stream can start the session.
+    #                    Not with +prompt+.
+    #   prompt         - realtime editing instead of a garment: what the stream
+    #                    should change, e.g. "turn the background into a neon
+    #                    city street". Checked first: a prompt that isn't
+    #                    allowed fails with 422 PromptBlocked and holds nothing.
+    #   images         - up to 2 reference ids from upload_live_reference, named
+    #                    in +prompt+ as <Image1> and <Image2>. Only with +prompt+.
     #   max_seconds    - cap this session, 10..maxSeconds.
     #   end_user_id    - your id for the end user: one stream per end user, a
     #                    restart ends their previous one.
@@ -167,14 +189,23 @@ module Tryiton
     #                    longer serves are ignored, so a list with only a
     #                    retired code acts like leaving providers out.
     # Returns the whole response body ("session", "clientSecret", "connection",
-    # "secondsPerCredit", "maxSeconds", "secondsLeft", "garment"). Send it to the
-    # browser as-is; it streams with connectLiveTryOn from `tryiton-live`.
+    # "secondsPerCredit", "maxSeconds", "secondsLeft", "garment", and "edit" for
+    # a realtime editing session). Send it to the browser as-is; it streams with
+    # connectLiveTryOn from `tryiton-live`.
     # In "connection", "token" is always nil. "backup" is "ikawn" for a session
     # on the primary stream and nil for one that started on the backup stream
     # (that session can still fail over to the primary stream).
-    def start_live_session(garment_id: nil, max_seconds: nil, end_user_id: nil, allowed_origin: nil, providers: nil)
+    # "edit" is the first prompt as the device applies it: { "prompt",
+    # "referenceImage", "appliedBy" }. "appliedBy" "server" (primary stream):
+    # the stream already changed, the device does nothing. "device": the
+    # browser hands "prompt" and "referenceImage" to its stream (tryiton-live
+    # does).
+    def start_live_session(garment_id: nil, prompt: nil, images: nil, max_seconds: nil, end_user_id: nil,
+                           allowed_origin: nil, providers: nil)
       body = {
         garment_id: garment_id,
+        prompt: prompt,
+        images: images,
         max_seconds: max_seconds,
         end_user_id: end_user_id,
         allowed_origin: allowed_origin,
@@ -185,6 +216,9 @@ module Tryiton
 
     # Status and usage of a live session.
     # Returns { "id", "status", "endReason", "seconds", "creditsCharged", ... }.
+    # "kind" is "garment" (live try-on) or "edit" (realtime editing), absent on
+    # sessions from before realtime editing; "promptCount" counts the prompts
+    # sent to an edit session after its start.
     def get_live_session(session_id)
       request(:get, "/live/sessions/#{escape_segment(session_id)}")["session"]
     end
