@@ -104,7 +104,7 @@ garment = client.prepare_live_garment(garment_image: product_image_url, category
 start = client.start_live_session(
   garment_id: garment["id"],
   end_user_id: shopper.id.to_s,                # one stream per end user
-  providers: ["vidu", "ikawn"]                 # tryiton-live's LIVE_PROVIDERS (0.5+)
+  providers: ["primary", "backup"]                 # tryiton-live's LIVE_PROVIDERS (0.7+)
 )
 
 client.get_live_session(start["session"]["id"])   # { "status" => ..., "seconds" => ..., "creditsCharged" => ..., "refunded" => ... }
@@ -115,7 +115,7 @@ client.get_live_config                            # { "enabled" => ..., "seconds
 Billing is per `secondsPerCredit` seconds of streamed video, from the first try-on frame. Garment switches during a
 session are free.
 
-The primary stream needs a `garment_id` at start. Without one, include `"ikawn"` in `providers` so the backup stream
+The primary stream needs a `garment_id` at start. Without one, include `"backup"` in `providers` so the backup stream
 can start the session. `allowed_origin:` is still accepted but has no effect now: stream credentials are scoped to the
 session.
 
@@ -168,7 +168,7 @@ start = client.start_live_session(
   prompt: "Put the cap from <Image1> on the person and turn the background into a beach at sunset.",
   images: [cap["id"]],
   end_user_id: shopper.id.to_s,
-  providers: ["vidu", "ikawn"]
+  providers: ["primary", "backup"]
 )
 
 # In the browser (tryiton-live 0.6+): await live.setPrompt("Dye the hair pastel pink.");
