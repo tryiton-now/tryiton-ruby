@@ -154,6 +154,30 @@ next_outfit = client.prepare_live_outfit(garment_ids: [jacket["id"], trousers["i
 
 `prepare_live_outfit` also takes `instructions:` and `enhance_prompt:`, as above.
 
+### Realtime editing (Aurele)
+
+Steer the camera stream with a text prompt instead of a garment: a new outfit, a hair colour, a background. Add up
+to 2 reference images, named in the prompt as `<Image1>` and `<Image2>`. Each new prompt replaces the last one.
+
+```ruby
+# Once per image (free, cached per image). Images that show nudity are refused.
+cap = client.upload_live_reference(image: cap_image_url)
+
+# Render `start` to the browser as-is, like a try-on session:
+start = client.start_live_session(
+  prompt: "Put the cap from <Image1> on the person and turn the background into a beach at sunset.",
+  images: [cap["id"]],
+  end_user_id: shopper.id.to_s,
+  providers: ["vidu", "ikawn"]
+)
+
+# In the browser (tryiton-live 0.6+): await live.setPrompt("Dye the hair pastel pink.");
+```
+
+Every prompt is checked first: one that isn't allowed fails with `422 PromptBlocked` and holds nothing. Edit
+sessions have their own price and limits in `client.get_live_config["realtimeEditing"]`. See
+[Aurele](https://tryiton.now/aurele) and the [docs](https://docs.tryiton.now).
+
 ### Session history
 
 List your sessions, newest first, for usage reports or billing checks. Every session carries `"creditsCharged"`,
