@@ -163,7 +163,7 @@ module Tryiton
     # Start a live session for one end user. Holds the first credit.
     #   garment_id     - a prepared garment (or outfit) to start with. The
     #                    primary stream needs one. Without it, send providers
-    #                    with "ikawn" so the backup stream can start the session.
+    #                    with "backup" so the backup stream can start the session.
     #                    Not with +prompt+.
     #   prompt         - realtime editing instead of a garment: what the stream
     #                    should change, e.g. "turn the background into a neon
@@ -178,13 +178,13 @@ module Tryiton
     #                    stream credentials are scoped to the session. It locks
     #                    nothing.
     #   providers      - what the browser client can play. Send tryiton-live's
-    #                    LIVE_PROVIDERS, ["vidu", "ikawn"], with tryiton-live
-    #                    0.5+: the session starts on the primary stream, or on
+    #                    LIVE_PROVIDERS, ["primary", "backup"], with tryiton-live
+    #                    0.7+: the session starts on the primary stream, or on
     #                    the backup while the primary is down, and can fail
     #                    over to the other. Left out: the session starts on the
     #                    primary stream only, but a 0.5+ browser can still move
     #                    it to the backup if the primary fails to connect.
-    #                    Without garment_id, include "ikawn", or the start fails
+    #                    Without garment_id, include "backup", or the start fails
     #                    with 503 LiveTryonUnavailable. Codes the server no
     #                    longer serves are ignored, so a list with only a
     #                    retired code acts like leaving providers out.
@@ -192,9 +192,13 @@ module Tryiton
     # "secondsPerCredit", "maxSeconds", "secondsLeft", "garment", and "edit" for
     # a realtime editing session). Send it to the browser as-is; it streams with
     # connectLiveTryOn from `tryiton-live`.
-    # In "connection", "token" is always nil. "backup" is "ikawn" for a session
-    # on the primary stream and nil for one that started on the backup stream
-    # (that session can still fail over to the primary stream).
+    # In "connection", "token" is always nil. "stream" is what the browser joins
+    # (pass it on as-is). "failover" is "backup" for a session on the primary
+    # stream and nil for one that started on the backup stream (that session
+    # can still fail over to the primary stream). Both come with providers
+    # holding "primary" or "backup". Without providers, or with older codes, the
+    # API answers the shape that integration was built for ("vidu", "ikawn" and
+    # "backup", all deprecated).
     # "edit" is the first prompt as the device applies it: { "prompt",
     # "referenceImage", "appliedBy" }. "appliedBy" "server" (primary stream):
     # the stream already changed, the device does nothing. "device": the

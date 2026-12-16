@@ -108,14 +108,16 @@ module Tryiton
     "nextCursor" => String?
   }
 
-  # "provider" is "vidu" (the primary stream) or "ikawn" (the backup stream); "token" is always nil now;
-  # "vidu" is only there on the primary stream, "ikawn" only on the backup stream;
-  # "backup" is "ikawn" for a session on the primary stream, nil for one that started on the backup stream
-  # (it can still fail over to the primary stream).
+  # "provider" is "primary" or "backup"; "token" is always nil now; "stream" is what the browser joins;
+  # "failover" is "backup" for a session on the primary stream, nil for one that started on the backup stream
+  # (it can still fail over to the primary stream). "vidu", "ikawn" and "backup" are the deprecated response
+  # shape of integrations that send no providers or older codes.
   type live_connection = {
     "provider" => String,
     "model" => String,
     "token" => String?,
+    "stream" => Hash[String, untyped]?,
+    "failover" => String?,
     "vidu" => live_vidu_connection?,
     "ikawn" => { "session" => Hash[String, untyped] }?,
     "backup" => String?
